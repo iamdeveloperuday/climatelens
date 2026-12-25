@@ -1,60 +1,82 @@
-import { Wind, Activity, Info } from "lucide-react";
+import {
+  Wind,
+  Activity,
+  Info,
+} from "lucide-react";
 
 function getAirQuality(aqi) {
-  if (!Number.isFinite(aqi)) {
+  if (!Number.isFinite(aqi) || aqi < 0) {
     return {
       label: "Unavailable",
       color: "#71717A",
-      message: "Air quality information is unavailable.",
+      message:
+        "Air quality information is unavailable.",
     };
   }
 
-  if (aqi <= 50) {
+  const value = Math.round(aqi);
+
+  if (value <= 50) {
     return {
       label: "Good",
       color: "#A3FF12",
-      message: "Air quality is generally satisfactory.",
+      message:
+        "Air quality is generally satisfactory.",
     };
   }
 
-  if (aqi <= 100) {
+  if (value <= 100) {
     return {
       label: "Moderate",
       color: "#FACC15",
-      message: "Air quality is acceptable, but some sensitive people may experience effects.",
+      message:
+        "Air quality is acceptable, but some sensitive people may experience effects.",
     };
   }
 
-  if (aqi <= 150) {
+  if (value <= 150) {
     return {
       label: "Unhealthy for sensitive groups",
       color: "#FB923C",
-      message: "Sensitive groups should consider reducing prolonged outdoor exertion.",
+      message:
+        "Sensitive groups should consider reducing prolonged outdoor exertion.",
     };
   }
 
-  if (aqi <= 200) {
+  if (value <= 200) {
     return {
       label: "Unhealthy",
       color: "#F87171",
-      message: "Consider reducing prolonged outdoor exertion, especially if you are sensitive.",
+      message:
+        "Consider reducing prolonged outdoor exertion, especially if you are sensitive.",
     };
   }
 
-  if (aqi <= 300) {
+  if (value <= 300) {
     return {
       label: "Very unhealthy",
       color: "#C084FC",
-      message: "Consider avoiding prolonged outdoor exertion.",
+      message:
+        "Consider avoiding prolonged outdoor exertion.",
     };
   }
 
   return {
     label: "Hazardous",
     color: "#FB7185",
-    message: "Avoid outdoor exertion and follow local health guidance.",
+    message:
+      "Avoid outdoor exertion and follow local health guidance.",
   };
 }
+
+const SCALE = [
+  "#A3FF12",
+  "#FACC15",
+  "#FB923C",
+  "#F87171",
+  "#C084FC",
+  "#FB7185",
+];
 
 export default function AirQualityCard({
   aqi,
@@ -62,12 +84,16 @@ export default function AirQualityCard({
   city,
   loading,
 }) {
-  const validAQI = Number.isFinite(aqi);
+  const validAQI =
+    Number.isFinite(aqi) && aqi >= 0;
+
   const quality = getAirQuality(aqi);
 
-  // Cap the visual gauge at 300.
   const percentage = validAQI
-    ? Math.max(0, Math.min(aqi / 300, 1))
+    ? Math.max(
+        0,
+        Math.min(aqi / 300, 1)
+      )
     : 0;
 
   const radius = 85;
@@ -100,18 +126,14 @@ export default function AirQualityCard({
       </div>
 
       <div className="mt-7 grid items-center gap-8 md:grid-cols-2">
-
         {/* AQI gauge */}
         <div className="flex flex-col items-center">
-
           <div className="relative w-full max-w-[260px]">
-
             <svg
               viewBox="0 0 220 130"
               className="w-full overflow-visible"
               aria-hidden="true"
             >
-              {/* Background arc */}
               <path
                 d="M 25 105 A 85 85 0 0 1 195 105"
                 fill="none"
@@ -121,14 +143,15 @@ export default function AirQualityCard({
                 strokeLinecap="round"
               />
 
-              {/* Dynamic progress */}
               <path
                 d="M 25 105 A 85 85 0 0 1 195 105"
                 fill="none"
                 stroke={quality.color}
                 strokeWidth="12"
                 strokeLinecap="round"
-                strokeDasharray={`${circumference * percentage} ${circumference}`}
+                strokeDasharray={`${
+                  circumference * percentage
+                } ${circumference}`}
                 className="transition-all duration-1000 ease-out"
                 style={{
                   filter: `drop-shadow(0 0 6px ${quality.color}55)`,
@@ -136,17 +159,19 @@ export default function AirQualityCard({
               />
             </svg>
 
-            {/* Center value */}
             <div className="absolute inset-x-0 bottom-1 flex flex-col items-center">
-
               {loading ? (
                 <div className="mb-2 h-12 w-20 animate-pulse rounded-lg bg-white/5" />
               ) : (
                 <p
                   className="text-5xl font-semibold tracking-tight transition-colors duration-500"
-                  style={{ color: quality.color }}
+                  style={{
+                    color: quality.color,
+                  }}
                 >
-                  {validAQI ? Math.round(aqi) : "--"}
+                  {validAQI
+                    ? Math.round(aqi)
+                    : "--"}
                 </p>
               )}
 
@@ -158,14 +183,16 @@ export default function AirQualityCard({
 
           {/* Status */}
           <div
-            className="mt-5 rounded-full border px-4 py-1.5 text-xs font-medium"
+            className="mt-5 rounded-full border px-4 py-1.5 text-center text-xs font-medium"
             style={{
               color: quality.color,
               borderColor: `${quality.color}40`,
               backgroundColor: `${quality.color}12`,
             }}
           >
-            {loading ? "Analyzing..." : quality.label}
+            {loading
+              ? "Analyzing..."
+              : quality.label}
           </div>
 
           <p className="mt-3 text-xs text-zinc-500">
@@ -173,14 +200,14 @@ export default function AirQualityCard({
           </p>
         </div>
 
-        {/* Air quality details */}
+        {/* Details */}
         <div className="space-y-4">
-
           {/* PM2.5 */}
           <div className="rounded-xl border border-white/5 bg-white/[0.025] p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-zinc-400">
                 <Activity size={17} />
+
                 <span className="text-sm">
                   Fine particulate matter
                 </span>
@@ -193,7 +220,9 @@ export default function AirQualityCard({
 
             <div className="mt-3 flex items-baseline gap-2">
               <span className="text-3xl font-semibold text-white">
-                {!loading && Number.isFinite(pm25)
+                {!loading &&
+                Number.isFinite(pm25) &&
+                pm25 >= 0
                   ? pm25
                   : "--"}
               </span>
@@ -204,12 +233,12 @@ export default function AirQualityCard({
             </div>
 
             <p className="mt-2 text-xs leading-5 text-zinc-500">
-              Tiny airborne particles that can penetrate deep
-              into the lungs.
+              Tiny airborne particles that can
+              penetrate deep into the lungs.
             </p>
           </div>
 
-          {/* Awareness message */}
+          {/* Awareness */}
           <div
             className="rounded-xl border p-4"
             style={{
@@ -220,12 +249,16 @@ export default function AirQualityCard({
             <div className="flex items-center gap-2">
               <Info
                 size={17}
-                style={{ color: quality.color }}
+                style={{
+                  color: quality.color,
+                }}
               />
 
               <p
                 className="text-sm font-medium"
-                style={{ color: quality.color }}
+                style={{
+                  color: quality.color,
+                }}
               >
                 What this means
               </p>
@@ -242,7 +275,6 @@ export default function AirQualityCard({
 
       {/* AQI scale */}
       <div className="mt-7 border-t border-white/5 pt-5">
-
         <div className="mb-3 flex items-center justify-between">
           <p className="text-xs font-medium text-zinc-400">
             Air quality scale
@@ -254,18 +286,13 @@ export default function AirQualityCard({
         </div>
 
         <div className="flex gap-1">
-          {[
-            "#A3FF12",
-            "#FACC15",
-            "#FB923C",
-            "#F87171",
-            "#C084FC",
-            "#FB7185",
-          ].map((color) => (
+          {SCALE.map((color) => (
             <div
               key={color}
               className="h-2 flex-1 rounded-full"
-              style={{ backgroundColor: color }}
+              style={{
+                backgroundColor: color,
+              }}
             />
           ))}
         </div>
@@ -280,9 +307,11 @@ export default function AirQualityCard({
         </div>
 
         <p className="mt-4 text-[10px] leading-5 text-zinc-600">
-          Model estimates from Open-Meteo. The gauge
-          visually caps at 300; the displayed AQI may be higher.
-          This information is educational, not medical advice.
+          Model estimates from Open-Meteo.
+          The gauge visually caps at 300; the
+          displayed AQI may be higher. This
+          information is educational, not medical
+          advice.
         </p>
       </div>
     </section>

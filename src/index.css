@@ -1,24 +1,406 @@
 @import "tailwindcss";
 
-* {
+/* =========================================
+   CLIMATELENS — GLOBAL FOUNDATION
+========================================= */
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+}
+
+html {
+  width: 100%;
+  min-height: 100%;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+
   background: #080d0b;
+  color: #ffffff;
+
   font-family: "Inter", sans-serif;
+
+  overflow-x: hidden;
 }
+
+#root {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+/* =========================================
+   INTERACTIVE ELEMENTS
+========================================= */
 
 button {
   cursor: pointer;
+  touch-action: manipulation;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Prevent unwanted mobile input zoom */
+
+input,
+select,
+textarea {
+  font-size: max(16px, 1em);
+}
+
+/* Accessible keyboard focus */
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #a3ff12;
+  outline-offset: 3px;
+}
+
+/* =========================================
+   RESPONSIVE OVERFLOW PROTECTION
+========================================= */
+
+main,
+section,
+article,
+aside {
+  min-width: 0;
+}
+
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+/* =========================================
+   SCROLLBAR
+========================================= */
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #28332d transparent;
 }
 
 ::-webkit-scrollbar {
   width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
   background: #28332d;
   border-radius: 10px;
+}
+
+/* =========================================
+   PAGE LAYOUT
+========================================= */
+
+.climate-page {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+
+  padding: 32px 42px;
+}
+
+.climate-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.climate-card {
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 24px;
+}
+
+/* =========================================
+   FLEXIBLE SECTION HEADERS
+========================================= */
+
+.climate-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  min-width: 0;
+  gap: 20px;
+}
+
+.climate-section-header > * {
+  min-width: 0;
+}
+
+.climate-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.climate-page h1,
+.climate-page h2,
+.climate-page h3,
+.climate-page p {
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   RESPONSIVE MAP
+========================================= */
+
+.climate-map-container {
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  height: clamp(300px, 50vw, 600px);
+
+  overflow: hidden;
+  border-radius: 24px;
+}
+
+.climate-map-container .leaflet-container {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  z-index: 0;
+}
+
+.climate-map-container .leaflet-control-container {
+  position: relative;
+  z-index: 10;
+}
+
+/* =========================================
+   RESPONSIVE CHARTS
+========================================= */
+
+.climate-chart-container {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #364029 transparent;
+}
+
+.climate-chart-container svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* =========================================
+   RESPONSIVE TABLES
+========================================= */
+
+.climate-table-container {
+  width: 100%;
+  max-width: 100%;
+
+  overflow-x: auto;
+
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.climate-table-container table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* =========================================
+   MOBILE NAVIGATION
+========================================= */
+
+.climate-mobile-header {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.climate-mobile-drawer {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.climate-mobile-drawer > :first-child {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.climate-mobile-drawer > :last-child {
+  padding-bottom: max(
+    16px,
+    env(safe-area-inset-bottom, 0px)
+  );
+}
+
+/* Independent native drawer scrolling */
+
+.climate-mobile-scroll {
+  min-height: 0;
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  -webkit-overflow-scrolling: touch;
+
+  scrollbar-width: thin;
+  scrollbar-color: #26352b transparent;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1023px) {
+  .climate-page {
+    padding: 28px 24px;
+  }
+
+  .climate-grid {
+    gap: 18px;
+  }
+
+  .climate-card {
+    border-radius: 20px;
+  }
+
+  .climate-map-container {
+    height: 450px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 767px) {
+  /* Native scrolling instead of forced
+     smooth animation on every movement */
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  #main-content {
+    width: 100%;
+    min-width: 0;
+    padding-top: 88px;
+  }
+
+  .climate-page {
+    padding: 20px 16px 96px;
+  }
+
+  .climate-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .climate-card {
+    border-radius: 18px;
+  }
+
+  .climate-section-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .climate-actions {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .climate-actions > * {
+    max-width: 100%;
+  }
+
+  .climate-map-container {
+    height: 340px;
+    min-height: 300px;
+    border-radius: 18px;
+  }
+
+  .climate-chart-container {
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .climate-table-container {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Remove unnecessary 3D rendering hints
+     from performance utility on mobile */
+
+  .climate-performance {
+    backface-visibility: visible;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 374px) {
+  .climate-page {
+    padding-inline: 12px;
+  }
+
+  .climate-map-container {
+    height: 300px;
+  }
+
+  .climate-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .climate-actions button {
+    width: 100%;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,8 +1,18 @@
-import { useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
+
+import { Loader2 } from "lucide-react";
 import Sidebar from "./components/Sidebar";
-import Overview from "./pages/overview";
-import GlobalMap from "./pages/GlobalMap";
-import Temperature from "./pages/Temperature";
+
+const Overview = lazy(() => import("./pages/overview"));
+const GlobalMap = lazy(() => import("./pages/GlobalMap"));
+const Temperature = lazy(() => import("./pages/Temperature"));
+const AirPollution = lazy(() => import("./pages/AirPollution"));
 
 const pageTitles = {
   dashboard: "Dashboard",
@@ -15,51 +25,170 @@ const pageTitles = {
   settings: "Settings",
 };
 
+const implementedPages = [
+  "dashboard",
+  "map",
+  "temperature",
+  "pollution",
+];
+
+function PageLoader() {
+  return (
+    <div
+      className="flex min-h-[60vh] flex-col items-center justify-center"
+      role="status"
+      aria-busy="true"
+    >
+      <Loader2
+        size={32}
+        className="animate-spin text-[#A3FF12]"
+      />
+
+      <p className="mt-4 text-sm text-zinc-400">
+        Loading climate intelligence...
+      </p>
+    </div>
+  );
+}
+
+function ComingSoon({ title }) {
+  return (
+    <div>
+      <p className="mb-3 text-sm tracking-widest text-[#A3FF12]">
+        CLIMATE INTELLIGENCE
+      </p>
+
+      <h1 className="text-3xl font-semibold md:text-4xl">
+        {title}
+      </h1>
+
+      <p className="mt-3 text-sm text-zinc-400">
+        This section is coming soon.
+      </p>
+    </div>
+  );
+}
+
 export default function App() {
   const [activePage, setActivePage] = useState("dashboard");
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const navigateTo = useCallback((page) => {
+    if (!pageTitles[page]) return;
+
+    setActivePage(page);
+    setMobileOpen(false);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "instant",
+    });
+  }, []);
+
+  const openMobile = useCallback(() => {
+    setMobileOpen(true);
+  }, []);
+
+  const closeMobile = useCallback(() => {
+    setMobileOpen(false);
+  }, []);
+
+  const toggleCollapsed = useCallback(() => {
+    setCollapsed((previous) => !previous);
+  }, []);
+
+  // Lock background only when the mobile drawer is open.
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [mobileOpen]);
+
+  // Escape closes the drawer.
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileOpen]);
+
+  // Reset mobile menu when changing to desktop.
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 768px)");
+
+    const handleChange = (event) => {
+      if (event.matches) {
+        setMobileOpen(false);
+      }
+    };
+
+    media.addEventListener("change", handleChange);
+
+    return () => {
+      media.removeEventListener("change", handleChange);
+    };
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#080D0B] text-white">
       <Sidebar
         activePage={activePage}
-        setActivePage={setActivePage}
+        setActivePage={navigateTo}
         collapsed={collapsed}
-        setCollapsed={setCollapsed}
+        toggleCollapsed={toggleCollapsed}
         mobileOpen={mobileOpen}
-        setMobileOpen={setMobileOpen}
+        openMobile={openMobile}
+        closeMobile={closeMobile}
       />
 
       <main
+        id="main-content"
         className={`
-          min-h-screen px-6 pt-24
+          min-h-screen min-w-0
+          px-4 pb-10 pt-[92px]
+          md:px-8 md:py-10
           transition-[margin] duration-300
-          md:p-10
-          ${collapsed ? "md:ml-[88px]" : "md:ml-[260px]"}
+          motion-reduce:transition-none
+          ${
+            collapsed
+              ? "md:ml-[88px]"
+              : "md:ml-[260px]"
+          }
         `}
       >
-        {activePage === "dashboard" ? (
-          <Overview setActivePage={setActivePage} />
-        ) : activePage === "map" ? (
-          <GlobalMap />
-        ) : activePage === "temperature" ? (
-          <Temperature />
-        ) : (
-          <>
-            <p className="mb-3 text-sm text-[#A3FF12]">
-              CLIMATE INTELLIGENCE
-            </p>
+        <Suspense fallback={<PageLoader />}>
+          {activePage === "dashboard" && (
+            <Overview setActivePage={navigateTo} />
+          )}
 
-            <h1 className="text-4xl font-bold">
-              {pageTitles[activePage]}
-            </h1>
+          {activePage === "map" && <GlobalMap />}
 
-            <p className="mt-3 text-zinc-400">
-              This section is coming soon.
-            </p>
-          </>
-        )}
+          {activePage === "temperature" && <Temperature />}
+
+          {activePage === "pollution" && <AirPollution />}
+
+          {!implementedPages.includes(activePage) && (
+            <ComingSoon
+              title={pageTitles[activePage] ?? "Unknown section"}
+            />
+          )}
+        </Suspense>
       </main>
     </div>
   );
