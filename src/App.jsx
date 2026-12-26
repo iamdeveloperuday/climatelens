@@ -9,11 +9,27 @@ import {
 import { Loader2 } from "lucide-react";
 import Sidebar from "./components/Sidebar";
 
+import {
+  applyPreferences,
+  getPreferences,
+} from "./services/appPreferences";
+
+// ==========================================
+// LAZY LOADED PAGES
+// ==========================================
+
 const Overview = lazy(() => import("./pages/overview"));
 const GlobalMap = lazy(() => import("./pages/GlobalMap"));
 const Temperature = lazy(() => import("./pages/Temperature"));
 const AirPollution = lazy(() => import("./pages/AirPollution"));
 const Population = lazy(() => import("./pages/Population"));
+const AIInsights = lazy(() => import("./pages/AIInsights"));
+const ClimateSolutions = lazy(() => import("./pages/ClimateSolutions"));
+const Settings = lazy(() => import("./pages/Settings"));
+
+// ==========================================
+// PAGE CONFIGURATION
+// ==========================================
 
 const pageTitles = {
   dashboard: "Dashboard",
@@ -26,26 +42,38 @@ const pageTitles = {
   settings: "Settings",
 };
 
-// Population added here
-const implementedPages = [
-  "dashboard",
-  "map",
-  "temperature",
-  "pollution",
-  "population",
-];
+// ==========================================
+// PAGE LOADER
+// ==========================================
 
 function PageLoader() {
   return (
     <div
-      className="flex min-h-[60vh] flex-col items-center justify-center"
+      className="
+        flex min-h-[60vh]
+        flex-col items-center justify-center
+      "
       role="status"
       aria-busy="true"
     >
-      <Loader2
-        size={32}
-        className="animate-spin text-[#A3FF12]"
-      />
+      <div className="relative">
+        <div
+          className="
+            absolute inset-0
+            rounded-full
+            bg-[#A3FF12]/20
+            blur-xl
+          "
+        />
+
+        <Loader2
+          size={34}
+          className="
+            relative animate-spin
+            text-[#A3FF12]
+          "
+        />
+      </div>
 
       <p className="mt-4 text-sm text-zinc-400">
         Loading climate intelligence...
@@ -54,23 +82,9 @@ function PageLoader() {
   );
 }
 
-function ComingSoon({ title }) {
-  return (
-    <div>
-      <p className="mb-3 text-sm tracking-widest text-[#A3FF12]">
-        CLIMATE INTELLIGENCE
-      </p>
-
-      <h1 className="text-3xl font-semibold md:text-4xl">
-        {title}
-      </h1>
-
-      <p className="mt-3 text-sm text-zinc-400">
-        This section is coming soon.
-      </p>
-    </div>
-  );
-}
+// ==========================================
+// MAIN APPLICATION
+// ==========================================
 
 export default function App() {
   const [activePage, setActivePage] = useState("dashboard");
@@ -79,17 +93,26 @@ export default function App() {
 
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // ========================================
+  // NAVIGATION
+  // ========================================
+
   const navigateTo = useCallback((page) => {
-    if (!pageTitles[page]) return;
+    if (!Object.hasOwn(pageTitles, page)) return;
 
     setActivePage(page);
     setMobileOpen(false);
 
     window.scrollTo({
       top: 0,
-      behavior: "auto",
+      left: 0,
+      behavior: "instant",
     });
   }, []);
+
+  // ========================================
+  // MOBILE SIDEBAR
+  // ========================================
 
   const openMobile = useCallback(() => {
     setMobileOpen(true);
@@ -99,25 +122,72 @@ export default function App() {
     setMobileOpen(false);
   }, []);
 
+  // ========================================
+  // DESKTOP SIDEBAR
+  // ========================================
+
   const toggleCollapsed = useCallback(() => {
     setCollapsed((previous) => !previous);
   }, []);
 
-  // Lock background scrolling while mobile drawer is open
+  // ========================================
+  // INITIAL SETTINGS + CROSS-TAB SYNC
+  // ========================================
+
+  useEffect(() => {
+    const syncPreferences = () => {
+      try {
+        applyPreferences(getPreferences());
+      } catch (error) {
+        console.warn(
+          "ClimateLens preferences could not be applied.",
+          error
+        );
+      }
+    };
+
+    syncPreferences();
+
+    const handleStorage = () => {
+      syncPreferences();
+    };
+
+    window.addEventListener("storage", handleStorage);
+
+    return () => {
+      window.removeEventListener(
+        "storage",
+        handleStorage
+      );
+    };
+  }, []);
+
+  // ========================================
+  // LOCK BACKGROUND SCROLL
+  // ========================================
+
   useEffect(() => {
     if (!mobileOpen) return;
 
     const body = document.body;
-    const previousOverflow = body.style.overflow;
+    const html = document.documentElement;
+
+    const previousBodyOverflow = body.style.overflow;
+    const previousHtmlOverflow = html.style.overflow;
 
     body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
 
     return () => {
-      body.style.overflow = previousOverflow;
+      body.style.overflow = previousBodyOverflow;
+      html.style.overflow = previousHtmlOverflow;
     };
   }, [mobileOpen]);
 
-  // Escape closes mobile drawer
+  // ========================================
+  // ESCAPE KEY
+  // ========================================
+
   useEffect(() => {
     if (!mobileOpen) return;
 
@@ -130,13 +200,21 @@ export default function App() {
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener(
+        "keydown",
+        handleKeyDown
+      );
     };
   }, [mobileOpen]);
 
-  // Automatically close mobile drawer on desktop
+  // ========================================
+  // RESPONSIVE SIDEBAR
+  // ========================================
+
   useEffect(() => {
-    const media = window.matchMedia("(min-width: 768px)");
+    const media = window.matchMedia(
+      "(min-width: 768px)"
+    );
 
     const handleChange = (event) => {
       if (event.matches) {
@@ -144,15 +222,71 @@ export default function App() {
       }
     };
 
+    if (media.matches) {
+      setMobileOpen(false);
+    }
+
     media.addEventListener("change", handleChange);
 
     return () => {
-      media.removeEventListener("change", handleChange);
+      media.removeEventListener(
+        "change",
+        handleChange
+      );
     };
   }, []);
 
+  // ========================================
+  // PAGE RENDERER
+  // ========================================
+
+  const renderPage = () => {
+    switch (activePage) {
+      case "dashboard":
+        return (
+          <Overview setActivePage={navigateTo} />
+        );
+
+      case "map":
+        return <GlobalMap />;
+
+      case "temperature":
+        return <Temperature />;
+
+      case "pollution":
+        return <AirPollution />;
+
+      case "population":
+        return <Population />;
+
+      case "ai":
+        return <AIInsights />;
+
+      case "solutions":
+        return <ClimateSolutions />;
+
+      case "settings":
+        return <Settings />;
+
+      default:
+        return <Overview setActivePage={navigateTo} />;
+    }
+  };
+
+  // ========================================
+  // APPLICATION LAYOUT
+  // ========================================
+
   return (
-    <div className="min-h-screen bg-[#080D0B] text-white">
+    <div
+      className="
+        min-h-screen
+        bg-[#080D0B]
+        text-white
+      "
+    >
+      {/* SIDEBAR */}
+
       <Sidebar
         activePage={activePage}
         setActivePage={navigateTo}
@@ -163,47 +297,36 @@ export default function App() {
         closeMobile={closeMobile}
       />
 
+      {/* MAIN CONTENT */}
+
       <main
         id="main-content"
         className={`
-          min-h-screen min-w-0
-          px-4 pb-10 pt-[84px]
-          md:px-8 md:py-10
-          transition-[margin] duration-300
+          min-h-screen
+          min-w-0
+
+          px-4
+          pb-10
+          pt-[84px]
+
+          md:px-8
+          md:py-10
+
+          transition-[margin]
+          duration-300
+          ease-out
+
           motion-reduce:transition-none
-          ${collapsed ? "md:ml-[88px]" : "md:ml-[260px]"}
+
+          ${
+            collapsed
+              ? "md:ml-[88px]"
+              : "md:ml-[260px]"
+          }
         `}
       >
         <Suspense fallback={<PageLoader />}>
-          {/* DASHBOARD */}
-          {activePage === "dashboard" && (
-            <Overview setActivePage={navigateTo} />
-          )}
-
-          {/* GLOBAL MAP */}
-          {activePage === "map" && <GlobalMap />}
-
-          {/* TEMPERATURE */}
-          {activePage === "temperature" && (
-            <Temperature />
-          )}
-
-          {/* AIR POLLUTION */}
-          {activePage === "pollution" && (
-            <AirPollution />
-          )}
-
-          {/* POPULATION — NEW */}
-          {activePage === "population" && (
-            <Population />
-          )}
-
-          {/* UPCOMING SECTIONS ONLY */}
-          {!implementedPages.includes(activePage) && (
-            <ComingSoon
-              title={pageTitles[activePage] ?? "Unknown section"}
-            />
-          )}
+          {renderPage()}
         </Suspense>
       </main>
     </div>

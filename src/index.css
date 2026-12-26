@@ -1,7 +1,27 @@
 @import "tailwindcss";
 
 /* =========================================
-   CLIMATELENS — GLOBAL FOUNDATION
+   CLIMATELENS — DESIGN TOKENS
+========================================= */
+
+:root {
+  color-scheme: dark;
+
+  --climate-bg: #080d0b;
+  --climate-surface: #0d1511;
+  --climate-border: #1b2820;
+  --climate-accent: #a3ff12;
+
+  --climate-scrollbar: #28332d;
+
+  --climate-mobile-header: 68px;
+
+  --climate-sidebar-width: 260px;
+  --climate-sidebar-collapsed: 88px;
+}
+
+/* =========================================
+   GLOBAL FOUNDATION
 ========================================= */
 
 *,
@@ -13,21 +33,35 @@
 html {
   width: 100%;
   min-height: 100%;
+
   -webkit-text-size-adjust: 100%;
+
+  scrollbar-width: thin;
+  scrollbar-color:
+    var(--climate-scrollbar)
+    transparent;
 }
 
 body {
-  margin: 0;
   width: 100%;
   min-width: 0;
   min-height: 100vh;
 
-  background: #080d0b;
-  color: #ffffff;
-
-  font-family: "Inter", sans-serif;
+  margin: 0;
 
   overflow-x: hidden;
+
+  background: var(--climate-bg);
+  color: #ffffff;
+
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+
+  -webkit-font-smoothing: antialiased;
 }
 
 #root {
@@ -45,6 +79,10 @@ button {
   touch-action: manipulation;
 }
 
+button:disabled {
+  cursor: not-allowed;
+}
+
 button,
 a,
 input,
@@ -53,24 +91,23 @@ textarea {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Prevent unwanted mobile input zoom */
-
 input,
 select,
 textarea {
-  font-size: max(16px, 1em);
+  font: inherit;
 }
 
-/* Accessible keyboard focus */
-
 button:focus-visible,
-a:focus-visible {
-  outline: 2px solid #a3ff12;
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--climate-accent);
   outline-offset: 3px;
 }
 
 /* =========================================
-   RESPONSIVE OVERFLOW PROTECTION
+   OVERFLOW PROTECTION
 ========================================= */
 
 main,
@@ -87,14 +124,14 @@ svg {
   max-width: 100%;
 }
 
+img,
+video {
+  height: auto;
+}
+
 /* =========================================
    SCROLLBAR
 ========================================= */
-
-html {
-  scrollbar-width: thin;
-  scrollbar-color: #28332d transparent;
-}
 
 ::-webkit-scrollbar {
   width: 5px;
@@ -106,8 +143,12 @@ html {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #28332d;
+  background: var(--climate-scrollbar);
   border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #435347;
 }
 
 /* =========================================
@@ -124,27 +165,36 @@ html {
 
 .climate-grid {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+
+  grid-template-columns:
+    repeat(12, minmax(0, 1fr));
+
   gap: 24px;
+
+  min-width: 0;
 }
 
 .climate-card {
   min-width: 0;
   max-width: 100%;
+
   border-radius: 24px;
 }
 
 /* =========================================
-   FLEXIBLE SECTION HEADERS
+   SECTION HEADERS
 ========================================= */
 
 .climate-section-header {
   display: flex;
+
   align-items: center;
   justify-content: space-between;
+
   flex-wrap: wrap;
 
   min-width: 0;
+
   gap: 20px;
 }
 
@@ -154,8 +204,13 @@ html {
 
 .climate-actions {
   display: flex;
+
   align-items: center;
+
   flex-wrap: wrap;
+
+  min-width: 0;
+
   gap: 12px;
 }
 
@@ -172,6 +227,7 @@ html {
 
 .climate-map-container {
   position: relative;
+
   isolation: isolate;
 
   width: 100%;
@@ -181,18 +237,23 @@ html {
   height: clamp(300px, 50vw, 600px);
 
   overflow: hidden;
+
   border-radius: 24px;
 }
 
 .climate-map-container .leaflet-container {
   width: 100%;
   height: 100%;
+
   max-width: 100%;
+
   z-index: 0;
 }
 
-.climate-map-container .leaflet-control-container {
+.climate-map-container
+.leaflet-control-container {
   position: relative;
+
   z-index: 10;
 }
 
@@ -211,8 +272,11 @@ html {
   overflow-y: hidden;
 
   overscroll-behavior-x: contain;
+
   scrollbar-width: thin;
   scrollbar-color: #364029 transparent;
+
+  -webkit-overflow-scrolling: touch;
 }
 
 .climate-chart-container svg {
@@ -226,11 +290,13 @@ html {
 
 .climate-table-container {
   width: 100%;
+  min-width: 0;
   max-width: 100%;
 
   overflow-x: auto;
 
   overscroll-behavior-x: contain;
+
   -webkit-overflow-scrolling: touch;
 }
 
@@ -240,41 +306,72 @@ html {
 }
 
 /* =========================================
-   MOBILE NAVIGATION
+   MOBILE HEADER
 ========================================= */
 
 .climate-mobile-header {
-  padding-top: env(safe-area-inset-top, 0px);
+  min-height: calc(
+    var(--climate-mobile-header) +
+    env(safe-area-inset-top, 0px)
+  );
+
+  padding-top:
+    env(safe-area-inset-top, 0px);
 }
+
+/* =========================================
+   MOBILE DRAWER
+========================================= */
 
 .climate-mobile-drawer {
   height: 100vh;
   height: 100dvh;
+
+  padding-top:
+    env(safe-area-inset-top, 0px);
+
+  padding-bottom:
+    env(safe-area-inset-bottom, 0px);
 }
 
 .climate-mobile-drawer > :first-child {
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: 0;
 }
 
 .climate-mobile-drawer > :last-child {
-  padding-bottom: max(
-    16px,
-    env(safe-area-inset-bottom, 0px)
-  );
+  padding-bottom: 16px;
 }
 
-/* Independent native drawer scrolling */
+/* Independent drawer scrolling */
 
 .climate-mobile-scroll {
+  flex: 1 1 0%;
+
   min-height: 0;
 
   overflow-y: auto;
+  overflow-x: hidden;
+
   overscroll-behavior: contain;
 
   -webkit-overflow-scrolling: touch;
 
   scrollbar-width: thin;
+
   scrollbar-color: #26352b transparent;
+}
+
+/* =========================================
+   SETTINGS CONTROLS
+========================================= */
+
+.climate-page select {
+  max-width: 100%;
+}
+
+.climate-page select:focus-visible {
+  outline: 2px solid var(--climate-accent);
+  outline-offset: 2px;
 }
 
 /* =========================================
@@ -304,9 +401,6 @@ html {
 ========================================= */
 
 @media (max-width: 767px) {
-  /* Native scrolling instead of forced
-     smooth animation on every movement */
-
   html {
     scroll-behavior: auto;
   }
@@ -314,15 +408,31 @@ html {
   #main-content {
     width: 100%;
     min-width: 0;
-    padding-top: 88px;
+
+    padding-top: calc(
+      84px +
+      env(safe-area-inset-top, 0px)
+    );
+
+    padding-inline: 16px;
+
+    padding-bottom: max(
+      32px,
+      env(safe-area-inset-bottom, 0px)
+    );
   }
 
   .climate-page {
-    padding: 20px 16px 96px;
+    width: 100%;
+    min-width: 0;
+
+    padding: 16px 0 48px;
   }
 
   .climate-grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns:
+      minmax(0, 1fr);
+
     gap: 16px;
   }
 
@@ -333,11 +443,13 @@ html {
   .climate-section-header {
     align-items: flex-start;
     flex-direction: column;
+
     gap: 14px;
   }
 
   .climate-actions {
     width: 100%;
+
     gap: 8px;
   }
 
@@ -348,23 +460,23 @@ html {
   .climate-map-container {
     height: 340px;
     min-height: 300px;
+
     border-radius: 18px;
   }
 
-  .climate-chart-container {
-    padding-bottom: 4px;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .climate-table-container {
-    -webkit-overflow-scrolling: touch;
-  }
-
-  /* Remove unnecessary 3D rendering hints
-     from performance utility on mobile */
+  /* Avoid forcing unnecessary 3D
+     rendering behavior on mobile */
 
   .climate-performance {
     backface-visibility: visible;
+  }
+
+  /* Prevent automatic zoom on mobile inputs */
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
   }
 }
 
@@ -373,8 +485,12 @@ html {
 ========================================= */
 
 @media (max-width: 374px) {
-  .climate-page {
+  #main-content {
     padding-inline: 12px;
+  }
+
+  .climate-page {
+    padding-inline: 0;
   }
 
   .climate-map-container {
@@ -392,98 +508,52 @@ html {
 }
 
 /* =========================================
-   REDUCED MOTION ACCESSIBILITY
+   USER REDUCED-MOTION PREFERENCE
+========================================= */
+
+html[data-climate-motion="reduced"] {
+  scroll-behavior: auto !important;
+}
+
+html[data-climate-motion="reduced"] *,
+html[data-climate-motion="reduced"] *::before,
+html[data-climate-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+
+  animation-iteration-count: 1 !important;
+
+  transition-duration: 0.01ms !important;
+
+  scroll-behavior: auto !important;
+}
+
+/* =========================================
+   OPERATING SYSTEM ACCESSIBILITY
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
   *,
   *::before,
   *::after {
-    scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
+
+    animation-iteration-count: 1 !important;
+
     transition-duration: 0.01ms !important;
+
+    scroll-behavior: auto !important;
   }
 }
-
 
 /* =========================================
-   CLIMATELENS — FINAL MOBILE FIX
+   TEXT SELECTION
 ========================================= */
 
-.climate-mobile-header {
-  min-height: calc(
-    68px + env(safe-area-inset-top, 0px)
-  );
-  padding-top: env(safe-area-inset-top, 0px);
-}
-
-.climate-mobile-drawer {
-  height: 100vh;
-  height: 100dvh;
-
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-
-.climate-mobile-drawer > :first-child {
-  padding-top: 0;
-}
-
-.climate-mobile-drawer > :last-child {
-  padding-bottom: 16px;
-}
-
-.climate-mobile-scroll {
-  flex: 1 1 0%;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-}
-
-@media (max-width: 767px) {
-  #main-content {
-    width: 100%;
-    min-width: 0;
-
-    padding-top: calc(
-      84px + env(safe-area-inset-top, 0px)
-    );
-
-    padding-inline: 16px;
-    padding-bottom: max(
-      32px,
-      env(safe-area-inset-bottom, 0px)
-    );
-  }
-
-  .climate-page {
-    width: 100%;
-    min-width: 0;
-    padding: 16px 0 48px;
-  }
-
-  .climate-grid {
-    min-width: 0;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
-
-  .climate-chart-container,
-  .climate-table-container {
-    min-width: 0;
-    max-width: 100%;
-    -webkit-overflow-scrolling: touch;
-  }
-}
-
-@media (max-width: 374px) {
-  #main-content {
-    padding-inline: 12px;
-  }
-
-  .climate-page {
-    padding-inline: 0;
-  }
+::selection {
+  background: rgba(163, 255, 18, 0.22);
+  color: #ffffff;
 }

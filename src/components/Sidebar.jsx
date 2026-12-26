@@ -277,9 +277,11 @@ export default function Sidebar({
         </nav>
 
         <div
-          className="hidden min-[390px]:block shrink-0
-border-t border-white/[0.07]
-px-5 py-4"
+          className="
+  block shrink-0
+  border-t border-white/[0.07]
+  px-3 py-3
+"
         >
           {!collapsed && (
             <div
