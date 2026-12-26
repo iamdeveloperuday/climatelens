@@ -1,7 +1,4 @@
-import {
-  useEffect,
-  useRef,
-} from "react";
+import { useEffect, useRef } from "react";
 
 import {
   Globe2,
@@ -61,10 +58,12 @@ const navigation = [
 function Brand({ compact = false }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <div className="
+      <div
+        className="
         flex h-10 w-10 shrink-0 items-center justify-center
         rounded-xl bg-[#A3FF12] text-[#10170B]
-      ">
+      "
+      >
         <Globe2 size={23} strokeWidth={2} />
       </div>
 
@@ -107,11 +106,7 @@ function NavigationItem({
         focus-visible:outline-2
         focus-visible:outline-offset-2
         focus-visible:outline-[#A3FF12]
-        ${
-          mobile
-            ? "h-[54px] gap-4 px-4"
-            : "h-[50px] gap-3 px-3"
-        }
+        ${mobile ? "h-[54px] gap-4 px-4" : "h-[50px] gap-3 px-3"}
         ${collapsed ? "md:justify-center" : ""}
         ${
           active
@@ -121,18 +116,16 @@ function NavigationItem({
       `}
     >
       {active && (
-        <span className="
+        <span
+          className="
           absolute left-0 top-1/2 h-6 w-[3px]
           -translate-y-1/2 rounded-r-full
           bg-[#A3FF12]
-        " />
+        "
+        />
       )}
 
-      <Icon
-        size={22}
-        strokeWidth={active ? 2.1 : 1.8}
-        className="shrink-0"
-      />
+      <Icon size={22} strokeWidth={active ? 2.1 : 1.8} className="shrink-0" />
 
       <span
         className={`
@@ -143,9 +136,7 @@ function NavigationItem({
         {item.label}
       </span>
 
-      {mobile && active && (
-        <ArrowUpRight size={17} className="shrink-0" />
-      )}
+      {mobile && active && <ArrowUpRight size={17} className="shrink-0" />}
 
       {!mobile && active && (
         <span
@@ -186,8 +177,7 @@ export default function Sidebar({
   }, [mobileOpen]);
 
   const currentTitle =
-    navigation.find((item) => item.id === activePage)?.label ??
-    "Settings";
+    navigation.find((item) => item.id === activePage)?.label ?? "Settings";
 
   return (
     <>
@@ -195,15 +185,17 @@ export default function Sidebar({
           MOBILE TOP HEADER
       ============================ */}
 
-      <header className="
+      <header
+        className="
         climate-mobile-header
         fixed inset-x-0 top-0 z-30
-        flex h-[68px] items-center justify-between
+        flex min-h-[68px] items-center justify-between
         border-b border-white/[0.07]
         bg-[#0B1210]
         px-4
         md:hidden
-      ">
+      "
+      >
         <Brand />
 
         <button
@@ -263,10 +255,12 @@ export default function Sidebar({
           "
         >
           {!collapsed && (
-            <p className="
+            <p
+              className="
               mb-3 px-3 text-[10px] font-semibold
               tracking-[0.18em] text-zinc-500
-            ">
+            "
+            >
               EXPLORE CLIMATE
             </p>
           )}
@@ -282,13 +276,19 @@ export default function Sidebar({
           ))}
         </nav>
 
-        <div className="shrink-0 border-t border-white/[0.07] p-3">
+        <div
+          className="hidden min-[390px]:block shrink-0
+border-t border-white/[0.07]
+px-5 py-4"
+        >
           {!collapsed && (
-            <div className="
+            <div
+              className="
               mb-4 hidden rounded-xl
               border border-[#A3FF12]/15
               bg-[#A3FF12]/[0.04] p-3 lg:block
-            ">
+            "
+            >
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[#A3FF12]" />
 
@@ -375,24 +375,26 @@ export default function Sidebar({
           border-r border-white/[0.08]
           bg-[#0D1512]
           shadow-2xl shadow-black/40
-          transition-transform duration-300
+      transition-[transform,visibility] duration-200 
           ease-[cubic-bezier(0.22,1,0.36,1)]
           motion-reduce:transition-none
           md:hidden
-          ${
-            mobileOpen
-              ? "translate-x-0"
-              : "-translate-x-full"
-          }
+       ${
+         mobileOpen
+           ? "visible translate-x-0"
+           : "invisible -translate-x-full pointer-events-none"
+       }
         `}
       >
         {/* Independent drawer header.
             No hamburger overlap. */}
 
-        <div className="
+        <div
+          className="
           flex h-[76px] shrink-0 items-center justify-between
           border-b border-white/[0.07] px-5
-        ">
+        "
+        >
           <Brand />
 
           <button
@@ -418,18 +420,18 @@ export default function Sidebar({
         {/* Current page indicator */}
 
         <div className="shrink-0 px-5 pb-2 pt-6">
-          <p className="
+          <p
+            className="
             text-[10px] font-semibold
             tracking-[0.18em] text-zinc-500
-          ">
+          "
+          >
             EXPLORE CLIMATE
           </p>
 
           <p className="mt-2 text-sm text-zinc-300">
             Currently viewing
-            <span className="ml-1 text-[#A3FF12]">
-              {currentTitle}
-            </span>
+            <span className="ml-1 text-[#A3FF12]">{currentTitle}</span>
           </p>
         </div>
 
@@ -470,14 +472,18 @@ export default function Sidebar({
 
         {/* Drawer footer */}
 
-        <div className="
+        <div
+          className="
           shrink-0 border-t border-white/[0.07]
           px-5 py-4
-        ">
-          <div className="
+        "
+        >
+          <div
+            className="
             rounded-2xl border border-[#A3FF12]/15
             bg-[#A3FF12]/[0.04] p-4
-          ">
+          "
+          >
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-[#A3FF12]" />
 
@@ -491,9 +497,7 @@ export default function Sidebar({
             </p>
           </div>
 
-          <p className="mt-4 text-[10px] text-zinc-600">
-            CLIMATELENS © 2026
-          </p>
+          <p className="mt-4 text-[10px] text-zinc-600">CLIMATELENS © 2026</p>
         </div>
       </aside>
     </>

@@ -70,9 +70,14 @@ function ComingSoon({ title }) {
 }
 
 export default function App() {
-  const [activePage, setActivePage] = useState("dashboard");
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [activePage, setActivePage] =
+    useState("dashboard");
+
+  const [collapsed, setCollapsed] =
+    useState(false);
+
+  const [mobileOpen, setMobileOpen] =
+    useState(false);
 
   const navigateTo = useCallback((page) => {
     if (!pageTitles[page]) return;
@@ -82,7 +87,7 @@ export default function App() {
 
     window.scrollTo({
       top: 0,
-      behavior: "instant",
+      behavior: "auto",
     });
   }, []);
 
@@ -98,16 +103,18 @@ export default function App() {
     setCollapsed((previous) => !previous);
   }, []);
 
-  // Lock background only when the mobile drawer is open.
+  // Lock background scrolling only
+  // while the mobile drawer is open.
   useEffect(() => {
     if (!mobileOpen) return;
 
-    const previousOverflow = document.body.style.overflow;
+    const body = document.body;
+    const previousOverflow = body.style.overflow;
 
-    document.body.style.overflow = "hidden";
+    body.style.overflow = "hidden";
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      body.style.overflow = previousOverflow;
     };
   }, [mobileOpen]);
 
@@ -124,13 +131,18 @@ export default function App() {
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener(
+        "keydown",
+        handleKeyDown
+      );
     };
   }, [mobileOpen]);
 
-  // Reset mobile menu when changing to desktop.
+  // Close drawer when switching to desktop.
   useEffect(() => {
-    const media = window.matchMedia("(min-width: 768px)");
+    const media = window.matchMedia(
+      "(min-width: 768px)"
+    );
 
     const handleChange = (event) => {
       if (event.matches) {
@@ -141,12 +153,16 @@ export default function App() {
     media.addEventListener("change", handleChange);
 
     return () => {
-      media.removeEventListener("change", handleChange);
+      media.removeEventListener(
+        "change",
+        handleChange
+      );
     };
   }, []);
 
   return (
     <div className="min-h-screen bg-[#080D0B] text-white">
+
       <Sidebar
         activePage={activePage}
         setActivePage={navigateTo}
@@ -161,7 +177,7 @@ export default function App() {
         id="main-content"
         className={`
           min-h-screen min-w-0
-          px-4 pb-10 pt-[92px]
+          px-4 pb-10 pt-[84px]
           md:px-8 md:py-10
           transition-[margin] duration-300
           motion-reduce:transition-none
@@ -173,21 +189,34 @@ export default function App() {
         `}
       >
         <Suspense fallback={<PageLoader />}>
+
           {activePage === "dashboard" && (
-            <Overview setActivePage={navigateTo} />
+            <Overview
+              setActivePage={navigateTo}
+            />
           )}
 
-          {activePage === "map" && <GlobalMap />}
+          {activePage === "map" && (
+            <GlobalMap />
+          )}
 
-          {activePage === "temperature" && <Temperature />}
+          {activePage === "temperature" && (
+            <Temperature />
+          )}
 
-          {activePage === "pollution" && <AirPollution />}
+          {activePage === "pollution" && (
+            <AirPollution />
+          )}
 
           {!implementedPages.includes(activePage) && (
             <ComingSoon
-              title={pageTitles[activePage] ?? "Unknown section"}
+              title={
+                pageTitles[activePage] ??
+                "Unknown section"
+              }
             />
           )}
+
         </Suspense>
       </main>
     </div>

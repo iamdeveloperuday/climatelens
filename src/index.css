@@ -404,3 +404,86 @@ html {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* =========================================
+   CLIMATELENS — FINAL MOBILE FIX
+========================================= */
+
+.climate-mobile-header {
+  min-height: calc(
+    68px + env(safe-area-inset-top, 0px)
+  );
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.climate-mobile-drawer {
+  height: 100vh;
+  height: 100dvh;
+
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.climate-mobile-drawer > :first-child {
+  padding-top: 0;
+}
+
+.climate-mobile-drawer > :last-child {
+  padding-bottom: 16px;
+}
+
+.climate-mobile-scroll {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 767px) {
+  #main-content {
+    width: 100%;
+    min-width: 0;
+
+    padding-top: calc(
+      84px + env(safe-area-inset-top, 0px)
+    );
+
+    padding-inline: 16px;
+    padding-bottom: max(
+      32px,
+      env(safe-area-inset-bottom, 0px)
+    );
+  }
+
+  .climate-page {
+    width: 100%;
+    min-width: 0;
+    padding: 16px 0 48px;
+  }
+
+  .climate-grid {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .climate-chart-container,
+  .climate-table-container {
+    min-width: 0;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 374px) {
+  #main-content {
+    padding-inline: 12px;
+  }
+
+  .climate-page {
+    padding-inline: 0;
+  }
+}
