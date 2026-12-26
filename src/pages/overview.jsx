@@ -247,10 +247,6 @@ export default function Overview({ setActivePage }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-xs text-zinc-400">
-          <span className="h-2 w-2 rounded-full bg-[#A3FF12] shadow-[0_0_8px_#A3FF12]" />
-          CLIMATE DATA OVERVIEW
-        </div>
       </header>
 
       {/* City search */}
@@ -424,9 +420,16 @@ export default function Overview({ setActivePage }) {
 
       {/* Planetary overview */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-medium">
-          Planetary overview
-        </h2>
+        <div>
+          <p className="mb-2 flex items-center gap-2 text-[10px] font-medium tracking-[0.2em] text-[#A3FF12]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#A3FF12] shadow-[0_0_8px_#A3FF12]" />
+            CLIMATE DATA OVERVIEW
+          </p>
+
+          <h2 className="text-lg font-medium">
+            Planetary overview
+          </h2>
+        </div>
 
         <div className="flex items-center gap-3 text-xs text-zinc-500">
           <span>Change vs 24h ago</span>

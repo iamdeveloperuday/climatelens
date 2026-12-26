@@ -8,6 +8,7 @@ import {
 
 import { Loader2 } from "lucide-react";
 import Sidebar from "./components/Sidebar";
+import WebsiteLoader from "./components/WebsiteLoader";
 
 import {
   applyPreferences,
@@ -18,7 +19,11 @@ import {
 // LAZY LOADED PAGES
 // ==========================================
 
-const Overview = lazy(() => import("./pages/overview"));
+const overviewModule =
+  import("./pages/overview");
+const Overview = lazy(() =>
+  overviewModule
+);
 const GlobalMap = lazy(() => import("./pages/GlobalMap"));
 const Temperature = lazy(() => import("./pages/Temperature"));
 const AirPollution = lazy(() => import("./pages/AirPollution"));
@@ -87,11 +92,41 @@ function PageLoader() {
 // ==========================================
 
 export default function App() {
+  const [showWebsiteLoader, setShowWebsiteLoader] =
+    useState(true);
+  const [initialAppReady, setInitialAppReady] =
+    useState(false);
+
   const [activePage, setActivePage] = useState("dashboard");
 
   const [collapsed, setCollapsed] = useState(false);
 
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const finishWebsiteLoader = useCallback(() => {
+    setShowWebsiteLoader(false);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    Promise.resolve(overviewModule).then(
+      () => {
+        if (active) {
+          setInitialAppReady(true);
+        }
+      },
+      () => {
+        if (active) {
+          setInitialAppReady(true);
+        }
+      }
+    );
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // ========================================
   // NAVIGATION
@@ -278,13 +313,21 @@ export default function App() {
   // ========================================
 
   return (
-    <div
-      className="
-        min-h-screen
-        bg-[#080D0B]
-        text-white
-      "
-    >
+    <>
+      {showWebsiteLoader && (
+        <WebsiteLoader
+          initialAppReady={initialAppReady}
+          onExitComplete={finishWebsiteLoader}
+        />
+      )}
+
+      <div
+        className="
+          min-h-screen
+          bg-[#080D0B]
+          text-white
+        "
+      >
       {/* SIDEBAR */}
 
       <Sidebar
@@ -329,6 +372,7 @@ export default function App() {
           {renderPage()}
         </Suspense>
       </main>
-    </div>
+      </div>
+    </>
   );
 }

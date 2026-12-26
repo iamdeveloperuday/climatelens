@@ -1,8 +1,10 @@
-import { Sparkles, ArrowUpRight } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
 export default function ClimateInsights({ data, loading }) {
   const temperature = data?.temperature;
-  const aqi = data?.aqi;
+  const humidity = data?.humidity;
+  const wind = data?.wind;
+  const temperatureChange = data?.changes?.temperature;
   const city = data?.city || "this location";
 
   let temperatureInsight = "Temperature data is unavailable.";
@@ -19,18 +21,31 @@ export default function ClimateInsights({ data, loading }) {
     }
   }
 
-  let airInsight = "Air quality information is unavailable.";
+  let humidityInsight = "Humidity data is unavailable.";
 
-  if (Number.isFinite(aqi)) {
-    if (aqi <= 50) {
-      airInsight =
-        "The current air quality index falls within the good category.";
-    } else if (aqi <= 100) {
-      airInsight =
-        "Air quality is moderate. Sensitive individuals may want to monitor outdoor conditions.";
+  if (Number.isFinite(humidity)) {
+    humidityInsight = `${city} has ${Math.round(humidity)}% relative humidity.`;
+  }
+
+  let windInsight = "Wind data is unavailable.";
+
+  if (Number.isFinite(wind)) {
+    windInsight = `Current wind speed is ${Math.round(wind)} km/h.`;
+  }
+
+  let temperatureTrend =
+    "A 24-hour temperature trend is unavailable.";
+
+  if (Number.isFinite(temperatureChange)) {
+    if (temperatureChange > 0) {
+      temperatureTrend =
+        `Temperature has risen ${temperatureChange.toFixed(1)}°C over the available 24-hour period.`;
+    } else if (temperatureChange < 0) {
+      temperatureTrend =
+        `Temperature has fallen ${Math.abs(temperatureChange).toFixed(1)}°C over the available 24-hour period.`;
     } else {
-      airInsight =
-        "Air pollution levels may affect health. Sensitive individuals should consider limiting prolonged outdoor exposure.";
+      temperatureTrend =
+        "Temperature is unchanged from the available 24-hour comparison.";
     }
   }
 
@@ -59,16 +74,9 @@ export default function ClimateInsights({ data, loading }) {
       ) : (
         <div className="mt-5 space-y-3 text-sm leading-7 text-zinc-400">
           <p>{temperatureInsight}</p>
-          <p>{airInsight}</p>
-          {Number.isFinite(data?.pm25) && (
-            <p>
-              Current PM2.5 concentration:{" "}
-              <span className="text-[#A3FF12]">
-                {data.pm25} µg/m³
-              </span>
-              . Fine particulate pollution is important to monitor.
-            </p>
-          )}
+          <p>{humidityInsight}</p>
+          <p>{windInsight}</p>
+          <p>{temperatureTrend}</p>
         </div>
       )}
 
